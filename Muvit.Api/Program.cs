@@ -32,6 +32,7 @@ builder.Services.AddScoped<INotificationService, SmtpNotificationService>();
 builder.Services.AddScoped<ICommissionStrategy, FlatRateCommissionStrategy>();
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<ITokenGenerator, JwtTokenGenerator>();
+builder.Services.AddScoped<BookingService>();
 
 builder.Services.AddScoped<AuthService>();
 

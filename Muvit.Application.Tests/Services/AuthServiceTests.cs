@@ -102,7 +102,7 @@ public class AuthServiceTests
     public async Task LoginAsync_UnknownEmail_ThrowsUnauthorizedAndNeverVerifiesOrGeneratesToken()
     {
         _userRepository.Setup(r => r.GetByEmailAsync("ghost@example.com")).ReturnsAsync((User?)null);
-
+ 
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
             _sut.LoginAsync("ghost@example.com", "plaintext"));
 

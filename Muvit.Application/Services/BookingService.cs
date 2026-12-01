@@ -3,6 +3,7 @@ using Muvit.Application.Interfaces.Services;
 using Muvit.Domain.Entities;
 using Muvit.Domain.ValueObjects;
 using Muvit.Domain.Enums;
+using Muvit.Application.Exceptions;
 
 namespace Muvit.Application.Services;
 
@@ -40,7 +41,7 @@ public sealed class BookingService
     public async Task AssignDriverAsync(Guid bookingId, Guid driverId, Money agreedPrice, Guid changedByUserId)
     {
         var booking = await _bookingRepository.GetByIdAsync(bookingId)
-            ?? throw new InvalidOperationException($"No booking found with id {bookingId}.");
+            ?? throw new BookingNotFoundException(bookingId);
 
         booking.AssignDriver(driverId, agreedPrice, changedByUserId);
 
@@ -50,7 +51,7 @@ public sealed class BookingService
     public async Task UpdateJobStatusAsync(Guid bookingId, BookingStatus newStatus, Guid changedByUserId, string? note = null)
     {
         var booking = await _bookingRepository.GetByIdAsync(bookingId)
-            ?? throw new InvalidOperationException($"No booking found with id {bookingId}.");
+            ?? throw new BookingNotFoundException(bookingId);
 
         booking.UpdateStatus(newStatus, changedByUserId, note);
 
@@ -63,7 +64,7 @@ public sealed class BookingService
     public async Task<Money?> CancelAsync(Guid bookingId, Guid changedByUserId, Money? cancellationFee, string? note = null)
     {
         var booking = await _bookingRepository.GetByIdAsync(bookingId)
-            ?? throw new InvalidOperationException($"No booking found with id {bookingId}.");
+            ?? throw new BookingNotFoundException(bookingId);
 
         var fee = booking.Cancel(changedByUserId, cancellationFee, note);
 
@@ -71,4 +72,17 @@ public sealed class BookingService
 
         return fee;
     }
+
+
+    public Task<Booking?> GetByIdAsync(Guid bookingId) =>
+        _bookingRepository.GetByIdAsync(bookingId);
+
+    public Task<IReadOnlyList<Booking>> GetByCustomerIdAsync(Guid customerId) =>
+        _bookingRepository.GetByCustomerIdAsync(customerId);
+
+    public Task<IReadOnlyList<Booking>> GetByDriverIdAsync(Guid driverId) =>
+        _bookingRepository.GetByDriverIdAsync(driverId);
+
+    public Task<IReadOnlyList<Booking>> GetAllAsync() =>
+        _bookingRepository.GetAllAsync();
 }

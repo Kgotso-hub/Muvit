@@ -17,6 +17,9 @@ public class SqlBookingRepository : IBookingRepository
     public async Task<Booking?> GetByIdAsync(Guid id)
         => await _context.Bookings.FirstOrDefaultAsync(b => b.Id == id);
 
+    public async Task<IReadOnlyList<Booking>> GetAllAsync()
+        => await _context.Bookings.ToListAsync();
+
     public async Task<IReadOnlyList<Booking>> GetByCustomerIdAsync(Guid customerId)
         => await _context.Bookings.Where(b => b.CustomerId == customerId).ToListAsync();
 
@@ -34,4 +37,5 @@ public class SqlBookingRepository : IBookingRepository
         _context.Bookings.Update(booking);
         await _context.SaveChangesAsync();
     }
+
 }
